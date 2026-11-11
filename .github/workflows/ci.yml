@@ -35,7 +35,7 @@ on:
 jobs:
   changed:
     name: Get changed files
-    runs-on: ${{ inputs.slim_runner }}
+    runs-on: ${{ startsWith(inputs.slim_runner, 'discountrunners-auto') && format('{0}/key={1}-{2}-{3}', inputs.slim_runner, github.run_id, 'changed', strategy.job-index) || inputs.slim_runner }}
     outputs:
       should_skip: "false"
 
@@ -62,7 +62,7 @@ jobs:
     needs: changed
     if: needs.changed.outputs.should_skip != 'true'
     timeout-minutes: 20
-    runs-on: ${{ inputs.runner }}
+    runs-on: ${{ startsWith(inputs.runner, 'discountrunners-auto') && format('{0}/key={1}-{2}-{3}', inputs.runner, github.run_id, 'test', strategy.job-index) || inputs.runner }}
     strategy:
       matrix:
         os:
@@ -138,7 +138,7 @@ jobs:
   test-passed:
     if: (!cancelled() && !failure())
     needs: test
-    runs-on: ${{ inputs.slim_runner }}
+    runs-on: ${{ startsWith(inputs.slim_runner, 'discountrunners-auto') && format('{0}/key={1}-{2}-{3}', inputs.slim_runner, github.run_id, 'test-passed', strategy.job-index) || inputs.slim_runner }}
     name: Build & Test Passed or Skipped
     steps:
       - run: echo "Build & Test Passed or Skipped"
@@ -146,14 +146,14 @@ jobs:
   test-failed:
     if: (!cancelled() && failure())
     needs: test
-    runs-on: ${{ inputs.slim_runner }}
+    runs-on: ${{ startsWith(inputs.slim_runner, 'discountrunners-auto') && format('{0}/key={1}-{2}-{3}', inputs.slim_runner, github.run_id, 'test-failed', strategy.job-index) || inputs.slim_runner }}
     name: Build & Test Failed
     steps:
       - run: echo "Build & Test Failed"
 
   lint:
     timeout-minutes: 10
-    runs-on: ${{ inputs.runner }}
+    runs-on: ${{ startsWith(inputs.runner, 'discountrunners-auto') && format('{0}/key={1}-{2}-{3}', inputs.runner, github.run_id, 'lint', strategy.job-index) || inputs.runner }}
     name: "Lint: node-24, ubuntu-latest"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
